@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cRISp — Smash Hub</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0a0a;
+      color: #f4f4f4;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .logo-img {
+      width: auto;
+      height: 480px;
+      mix-blend-mode: screen;
+      clip-path: inset(41% 0% 39% 0%);
+      margin-top: -196px;
+      margin-bottom: -188px;
+      display: block;
+    }
+
+    .hub-label {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #52525b;
+      margin-top: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.18s, transform 0.15s, box-shadow 0.18s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, #FFC30C);
+      opacity: 0;
+      transition: opacity 0.18s;
+      z-index: 1;
+    }
+
+    .card:hover {
+      border-color: var(--accent, #FFC30C);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(255, 195, 12, 0.1);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-main {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 24px 22px 18px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e88;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f4f4f4;
+    }
+
+    .card-url {
+      font-size: 0.72rem;
+      color: #52525b;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: #71717a;
+      line-height: 1.55;
+    }
+
+    .card-arrow {
+      color: #3f3f46;
+      font-size: 1rem;
+      align-self: flex-end;
+      transition: color 0.18s;
+    }
+
+    .card:hover .card-arrow { color: var(--accent, #FFC30C); }
+
+    /* Sous-pages */
+    .card-toggle {
+      appearance: none;
+      background: none;
+      border: none;
+      border-top: 1px solid #27272a;
+      color: #71717a;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .card-toggle:hover {
+      color: #f4f4f4;
+      background: #1f1f23;
+    }
+
+    .card-toggle .chevron {
+      transition: transform 0.2s;
+      font-size: 0.7rem;
+    }
+
+    .card.open .card-toggle .chevron {
+      transform: rotate(180deg);
+    }
+
+    .card.open .card-toggle {
+      color: var(--accent, #FFC30C);
+    }
+
+    .card-pages {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.22s ease;
+    }
+
+    .card.open .card-pages {
+      grid-template-rows: 1fr;
+    }
+
+    .card-pages-inner {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 0 10px;
+    }
+
+    .card.open .card-pages-inner {
+      padding: 4px 10px 10px;
+    }
+
+    .card-page-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-decoration: none;
+      color: #d4d4d8;
+      font-size: 0.82rem;
+      padding: 9px 10px;
+      border-radius: 9px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .card-page-link:hover {
+      background: #232326;
+      color: var(--accent, #FFC30C);
+    }
+
+    .card-page-link .page-path {
+      color: #52525b;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.72rem;
+    }
+
+    .card-page-link:hover .page-path { color: inherit; }
+
+    /* Carte simple, sans sous-pages */
+    .card-simple .card-main { padding-bottom: 22px; }
+
+    footer {
+      margin-top: 48px;
+      color: #3f3f46;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 18px;
+      margin-bottom: -20px;
+    }
+
+    .topbar a {
+      position: relative;
+      z-index: 10;
+      color: #52525b;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      transition: color 0.15s;
+    }
+
+    .topbar a:hover { color: #FFC30C; }
+
+    @media (max-width: 480px) {
+      .logo-img {
+        height: 320px;
+        margin-top: -130px;
+        margin-bottom: -125px;
+      }
+      .topbar {
+        margin-bottom: -8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="https://hub.crispchicken.fr">🐔 Chicken Hub</a>
+    <a href="/mots-de-passe">🔑 Mots de passe</a>
+    <a href="/logout">Se déconnecter</a>
+  </div>
+  <header>
+    <img class="logo-img" src="crisp-logo.jpg" alt="cRISp" />
+    <div class="hub-label">Smash Hub</div>
+  </header>
+  <div class="grid">
+    <div class="card" style="--accent:#FFC30C">
+      <a class="card-main" href="https://borne.crispsmash.fr" target="_blank">
+        <div class="card-top">
+          <span class="card-icon">🖥️</span>
+          <span class="dot"></span>
+        </div>
+        <div class="card-title">Crisp Kiosk</div>
+        <div class="card-url">borne.crispsmash.fr</div>
+        <div class="card-desc">Borne de commande Crisp Smash — commande client, envoi cuisine en temps réel, encaissement.</div>
+        <div class="card-arrow">↗</div>
+      </a>
+      <button class="card-toggle" type="button">
+        <span>Pages</span>
+        <span class="chevron">▾</span>
+      </button>
+      <div class="card-pages">
+        <div class="card-pages-inner">
+          <a class="card-page-link" href="https://borne.crispsmash.fr/" target="_blank"><span>Client</span><span class="page-path">/</span></a>
+          <a class="card-page-link" href="https://borne.crispsmash.fr/kitchen" target="_blank"><span>Cuisine</span><span class="page-path">/kitchen</span></a>
+          <a class="card-page-link" href="https://borne.crispsmash.fr/encaissement" target="_blank"><span>Encaissement</span><span class="page-path">/encaissement</span></a>
+          <a class="card-page-link" href="https://borne.crispsmash.fr/staff" target="_blank"><span>Staff</span><span class="page-path">/staff</span></a>
+          <a class="card-page-link" href="https://borne.crispsmash.fr/admin" target="_blank"><span>Admin</span><span class="page-path">/admin</span></a>
+          <a class="card-page-link" href="https://borne.crispsmash.fr/preview" target="_blank"><span>Aperçu</span><span class="page-path">/preview</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="--accent:#FFC30C">
+      <a class="card-main" href="https://dashboard.crispchicken.fr/?restaurant=smash" target="_blank">
+        <div class="card-top">
+          <span class="card-icon">📊</span>
+          <span class="dot"></span>
+        </div>
+        <div class="card-title">Crisp Food Cost</div>
+        <div class="card-url">dashboard.crispchicken.fr · Smash</div>
+        <div class="card-desc">Food cost des menus Crisp Smash — ouvre directement sur Crisp Smash (ingrédients et préparations communs).</div>
+        <div class="card-arrow">↗</div>
+      </a>
+      <button class="card-toggle" type="button">
+        <span>Pages</span>
+        <span class="chevron">▾</span>
+      </button>
+      <div class="card-pages">
+        <div class="card-pages-inner">
+          <a class="card-page-link" href="https://dashboard.crispchicken.fr/?restaurant=smash" target="_blank"><span>Dashboard</span><span class="page-path">/</span></a>
+          <a class="card-page-link" href="https://dashboard.crispchicken.fr/menus?restaurant=smash" target="_blank"><span>Menus</span><span class="page-path">/menus</span></a>
+          <a class="card-page-link" href="https://dashboard.crispchicken.fr/carte?restaurant=smash" target="_blank"><span>Carte / récap FC</span><span class="page-path">/carte</span></a>
+          <a class="card-page-link" href="https://dashboard.crispchicken.fr/ventes?restaurant=smash" target="_blank"><span>Ventes</span><span class="page-path">/ventes</span></a>
+          <a class="card-page-link" href="https://dashboard.crispchicken.fr/ingredients?restaurant=smash" target="_blank"><span>Ingrédients</span><span class="page-path">/ingredients</span></a>
+          <a class="card-page-link" href="https://dashboard.crispchicken.fr/preparations?restaurant=smash" target="_blank"><span>Préparations</span><span class="page-path">/preparations</span></a>
+          <a class="card-page-link" href="https://dashboard.crispchicken.fr/simulation?restaurant=smash" target="_blank"><span>Simulation</span><span class="page-path">/simulation</span></a>
+          <a class="card-page-link" href="https://dashboard.crispchicken.fr/mapping?restaurant=smash" target="_blank"><span>Mapping</span><span class="page-path">/mapping</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="--accent:#FFC30C">
+      <a class="card-main" href="https://crisp-haccp-production.up.railway.app/?restaurant=smash" target="_blank">
+        <div class="card-top">
+          <span class="card-icon">🌡️</span>
+          <span class="dot"></span>
+        </div>
+        <div class="card-title">Crisp HACCP</div>
+        <div class="card-url">crisp-haccp-production.up.railway.app · Smash</div>
+        <div class="card-desc">Plan HACCP Crisp Smash — températures, huiles, équipements. Ouvre directement sur Crisp Smash.</div>
+        <div class="card-arrow">↗</div>
+      </a>
+      <button class="card-toggle" type="button">
+        <span>Pages</span>
+        <span class="chevron">▾</span>
+      </button>
+      <div class="card-pages">
+        <div class="card-pages-inner">
+          <a class="card-page-link" href="https://crisp-haccp-production.up.railway.app/?restaurant=smash" target="_blank"><span>Accueil</span><span class="page-path">/</span></a>
+          <a class="card-page-link" href="https://crisp-haccp-production.up.railway.app/temperatures?restaurant=smash" target="_blank"><span>Températures</span><span class="page-path">/temperatures</span></a>
+          <a class="card-page-link" href="https://crisp-haccp-production.up.railway.app/huiles?restaurant=smash" target="_blank"><span>Huiles</span><span class="page-path">/huiles</span></a>
+          <a class="card-page-link" href="https://crisp-haccp-production.up.railway.app/equipements?restaurant=smash" target="_blank"><span>Équipements</span><span class="page-path">/equipements</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="--accent:#FFC30C">
+      <a class="card-main" href="https://fidelite.crispsmash.fr" target="_blank">
+        <div class="card-top">
+          <span class="card-icon">🎁</span>
+          <span class="dot"></span>
+        </div>
+        <div class="card-title">Crisp Fidélité</div>
+        <div class="card-url">fidelite.crispsmash.fr</div>
+        <div class="card-desc">Fidélité commune aux deux restaurants — écran comptoir et récompenses Crisp Smash.</div>
+        <div class="card-arrow">↗</div>
+      </a>
+      <button class="card-toggle" type="button">
+        <span>Pages</span>
+        <span class="chevron">▾</span>
+      </button>
+      <div class="card-pages">
+        <div class="card-pages-inner">
+          <a class="card-page-link" href="https://fidelite.crispsmash.fr/client" target="_blank"><span>Écran client</span><span class="page-path">/client</span></a>
+          <a class="card-page-link" href="https://fidelite.crispsmash.fr/staff" target="_blank"><span>Staff</span><span class="page-path">/staff</span></a>
+          <a class="card-page-link" href="https://fidelite.crispsmash.fr/staff/points" target="_blank"><span>Ajout de points</span><span class="page-path">/staff/points</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="card card-simple" style="--accent:#FFC30C">
+      <a class="card-main" href="https://courses.crispchicken.fr/smash" target="_blank">
+        <div class="card-top">
+          <span class="card-icon">🛒</span>
+          <span class="dot"></span>
+        </div>
+        <div class="card-title">Liste de courses</div>
+        <div class="card-url">courses.crispchicken.fr/smash</div>
+        <div class="card-desc">Commandes fournisseurs et liste de courses de Crisp Smash.</div>
+        <div class="card-arrow">↗</div>
+      </a>
+    </div>
+  </div>
+  <footer>crispsmash.fr &nbsp;·&nbsp; 5 services actifs &nbsp;·&nbsp; 2026</footer>
+  <script>
+    document.querySelectorAll('.card-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btn.closest('.card').classList.toggle('open');
+      });
+    });
+  </script>
+</body>
+</html>

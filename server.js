@@ -49,7 +49,12 @@ function serveFile(res, filePath, contentType) {
   });
 }
 
-function renderLogin(error) {
+// hub.crispsmash.fr (ou /smash sur n'importe quelle adresse) = Smash Hub, le reste = Chicken Hub
+function isSmashHost(req) {
+  return (req.headers.host || "").includes("crispsmash");
+}
+
+function renderLogin(error, smash) {
   const errorBlock = error
     ? `<div class="error">Mot de passe incorrect.</div>`
     : "";
@@ -116,7 +121,7 @@ function renderLogin(error) {
 </head>
 <body>
   <form method="POST" action="/login">
-    <h1>🐔 Chicken Hub</h1>
+    <h1>${smash ? "🍔 Smash Hub" : "🐔 Chicken Hub"}</h1>
     ${errorBlock}
     <input type="password" name="password" placeholder="Mot de passe" autofocus required />
     <button type="submit">Entrer</button>
@@ -163,7 +168,7 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === "/login" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    res.end(renderLogin(false));
+    res.end(renderLogin(false, isSmashHost(req)));
     return;
   }
 
@@ -179,7 +184,7 @@ const server = http.createServer(async (req, res) => {
       res.end();
     } else {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(renderLogin(true));
+      res.end(renderLogin(true, isSmashHost(req)));
     }
     return;
   }
@@ -206,7 +211,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === "/" || url.pathname === "/index.html") {
-    serveFile(res, path.join(__dirname, "index.html"), "text/html; charset=utf-8");
+    const page = isSmashHost(req) ? "smash.html" : "index.html";
+    serveFile(res, path.join(__dirname, page), "text/html; charset=utf-8");
+    return;
+  }
+
+  if (url.pathname === "/smash") {
+    serveFile(res, path.join(__dirname, "smash.html"), "text/html; charset=utf-8");
     return;
   }
 
